@@ -1,16 +1,8 @@
 name: Fetch Amber DMCC Fix
+# Cron disabled 2026-05-12 -- Niyam removed the Amber DMCC widget from
+# prismx.com. The workflow remains as a manual-only trigger in case we
+# bring it back later.
 on:
-  # Polls Amber DMCC's live WebSocket feed for the Gold AM / Gold PM /
-  # Silver Fix values, snapshots them to amber-fix.json, and publishes via
-  # GitHub Pages. Same 6-slot pattern as ashishkamdar/lbma so the two feeds
-  # update in lockstep -- Niyam can compare them apples-to-apples.
-  schedule:
-    - cron: '5 10 * * 1-5'   # 10:05 UTC -- AM fix
-    - cron: '5 11 * * 1-5'   # 11:05 UTC -- AM retry
-    - cron: '35 14 * * 1-5'  # 14:35 UTC -- PM fix
-    - cron: '35 15 * * 1-5'  # 15:35 UTC -- PM retry
-    - cron: '35 17 * * 1-5'  # 17:35 UTC -- PM late retry
-    - cron: '35 19 * * 1-5'  # 19:35 UTC -- final daily attempt
   workflow_dispatch: {}
 
 permissions:
