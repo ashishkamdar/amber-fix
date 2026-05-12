@@ -1,0 +1,13 @@
+{
+  "name": "amber-fix",
+  "version": "1.0.0",
+  "description": "Periodically snapshot Amber DMCC's Gold AM / Gold PM / Silver Fix live feed into a static JSON file served via GitHub Pages.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch_amber.js"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  }
+}

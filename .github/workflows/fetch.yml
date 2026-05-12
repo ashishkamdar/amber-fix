@@ -1,0 +1,50 @@
+name: Fetch Amber DMCC Fix
+on:
+  # Polls Amber DMCC's live WebSocket feed for the Gold AM / Gold PM /
+  # Silver Fix values, snapshots them to amber-fix.json, and publishes via
+  # GitHub Pages. Same 6-slot pattern as ashishkamdar/lbma so the two feeds
+  # update in lockstep -- Niyam can compare them apples-to-apples.
+  schedule:
+    - cron: '5 10 * * 1-5'   # 10:05 UTC -- AM fix
+    - cron: '5 11 * * 1-5'   # 11:05 UTC -- AM retry
+    - cron: '35 14 * * 1-5'  # 14:35 UTC -- PM fix
+    - cron: '35 15 * * 1-5'  # 15:35 UTC -- PM retry
+    - cron: '35 17 * * 1-5'  # 17:35 UTC -- PM late retry
+    - cron: '35 19 * * 1-5'  # 19:35 UTC -- final daily attempt
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: amber-fix-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install deps
+        run: npm ci || npm install
+      - name: Fetch latest Amber DMCC fix
+        run: npm run fetch
+      - name: Show output
+        run: cat amber-fix.json
+      - name: Commit if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ -n "$(git status --porcelain amber-fix.json)" ]]; then
+            FETCHED_AT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('amber-fix.json')).fetched_at)")
+            git add amber-fix.json
+            git commit -m "fix snapshot: $FETCHED_AT"
+            git push
+          else
+            echo "no change"
+          fi
