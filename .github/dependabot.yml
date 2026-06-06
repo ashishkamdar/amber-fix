@@ -1,0 +1,50 @@
+# Why this file exists:
+#   GitHub Actions runtime deprecations (Node 16 -> 20 -> 24 -> ...) historically
+#   coincide with major-version bumps of every official action. Pinning major
+#   tags here and letting Dependabot open PRs whenever a new major ships means
+#   we get the upgrade PR BEFORE the runner starts emailing "Node N is deprecated"
+#   on every workflow_dispatch run.
+#
+# Mirrors the dependabot.yml in the paired ashishkamdar/lbma repo, on purpose:
+# both feed prismx.com and benefit from the same runtime hygiene policy.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 5
+    groups:
+      all-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"
+    labels:
+      - dependencies
+      - github-actions
+
+  # The fetch script in this repo has runtime npm deps (see package.json).
+  # Keep them on the same weekly cadence so the human review window is one
+  # block, not scattered across the week.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Kolkata
+    open-pull-requests-limit: 5
+    groups:
+      all-npm:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "deps"
+    labels:
+      - dependencies
+      - npm
